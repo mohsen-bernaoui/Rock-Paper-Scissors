@@ -35,7 +35,7 @@ export function createRooms() {
       return { code };
     },
     join(id, code) {
-      const room = rooms.get(String(code).toUpperCase());
+      const room = typeof code === "string" ? rooms.get(code.toUpperCase()) : undefined;
       if (!room) return { error: "No room with that code." };
       if (room.players.includes(id)) return { error: "This is your own room. Send the code to a friend." };
       if (room.players.length === 2) return { error: "That room already has two players." };

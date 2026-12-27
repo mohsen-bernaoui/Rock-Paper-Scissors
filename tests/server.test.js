@@ -68,3 +68,10 @@ test("only the listed files are served", async () => {
   assert.equal((await fetch(`${url}/server/server.js`)).status, 404);
   assert.equal((await fetch(`${url}/..%2Fpackage.json`)).status, 404);
 });
+
+test("a room code that is not text is refused, not fatal", async () => {
+  const socket = player();
+  for (const code of [{ toString: 1 }, null, 42, ["ABCD"]]) {
+    assert.deepEqual(await socket.emitWithAck("join", code), { error: "No room with that code." });
+  }
+});
