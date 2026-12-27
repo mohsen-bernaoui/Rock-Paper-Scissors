@@ -5,25 +5,49 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
-    name: Check the page and script
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: node --check index.js
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: docker build -t game .
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - run: |
-          python3 - <<'EOF'
-          import html.parser, pathlib, sys
+          image=ghcr.io/${GITHUB_REPOSITORY,,}
+          docker build -t "$image:latest" -t "$image:${GITHUB_SHA::7}" .
+          docker push --all-tags "$image"
 
-          class Page(html.parser.HTMLParser):
-              missing = []
-              def handle_starttag(self, tag, attrs):
-                  for name, value in attrs:
-                      if name in ('src', 'href') and value and not value.startswith(('http:', 'https:', '//', '#', 'mailto:', 'data:')):
-                          if not pathlib.Path(value.split('?')[0].split('#')[0]).exists():
-                              self.missing.append(value)
-
-          page = Page()
-          page.feed(pathlib.Path('index.html').read_text(encoding='utf-8'))
-          sys.exit(f'Missing files: {page.missing}' if page.missing else 0)
-          EOF
+  pages:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: mkdir site && cp index.html index.css ui.js game.js site/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

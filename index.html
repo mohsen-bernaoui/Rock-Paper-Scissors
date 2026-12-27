@@ -1,17 +1,92 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rock Paper Scissor</title>
-    <script src="./index.js" defer></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Rock paper scissors against a computer that learns your habits, or against a friend." />
+    <title>Rock Paper Scissors</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23b0361f'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="index.css" />
+    <script src="ui.js" type="module"></script>
   </head>
   <body>
-    <div class="container">
-      <button id="rock">Rock</button>
-      <button id="paper">Paper</button>
-      <button id="scissor">Scissor</button>
-    </div>
+    <svg hidden>
+      <symbol id="rock" viewBox="0 0 48 48">
+        <path d="M8 33 12 19l10-8 13 3 6 13-4 11-16 3z" />
+        <path d="m12 19 11 6 12-11M23 25l-2 16M23 25l18 2" />
+      </symbol>
+      <symbol id="paper" viewBox="0 0 48 48">
+        <path d="M11 6h19l8 8v28H11z" />
+        <path d="M30 6v8h8M17 21h15M17 28h15M17 35h9" />
+      </symbol>
+      <symbol id="scissors" viewBox="0 0 48 48">
+        <circle cx="12" cy="35" r="6" />
+        <circle cx="36" cy="35" r="6" />
+        <path d="M16 31 34 7M32 31 14 7" />
+      </symbol>
+      <symbol id="none" viewBox="0 0 48 48"><path d="M19 18a5 5 0 1 1 7 6c-2 1-2 2-2 5m0 6v1" /></symbol>
+    </svg>
+
+    <main>
+      <header>
+        <h1>Rock Paper Scissors</h1>
+        <p>First to 5 points. A tie scores nothing.</p>
+      </header>
+
+      <fieldset class="switch">
+        <legend>Play against</legend>
+        <label><input type="radio" name="rival" value="random" checked /> A random computer</label>
+        <label><input type="radio" name="rival" value="learner" /> A computer that reads you</label>
+        <label><input type="radio" name="rival" value="friend" /> A friend online</label>
+      </fieldset>
+
+      <section id="online" hidden aria-label="Online room">
+        <div id="lobby">
+          <button type="button" id="create">Create a room</button>
+          <form id="join">
+            <label for="code">Room code</label>
+            <input id="code" maxlength="6" autocomplete="off" required />
+            <button type="submit">Join room</button>
+          </form>
+        </div>
+        <p id="invite" hidden>
+          Send this link to your friend: <a id="link"></a>
+          <button type="button" id="copy">Copy link</button>
+        </p>
+        <p id="room-status" role="status"></p>
+      </section>
+
+      <section class="score" aria-label="Score">
+        <p><span>You</span> <strong id="you">0</strong></p>
+        <p><span id="rival-name">Computer</span> <strong id="them">0</strong></p>
+      </section>
+
+      <section class="arena" aria-label="Last round">
+        <figure>
+          <svg class="hand" aria-hidden="true"><use id="mine" href="#none" /></svg>
+          <figcaption id="mine-name">Your pick</figcaption>
+        </figure>
+        <figure>
+          <svg class="hand" aria-hidden="true"><use id="theirs" href="#none" /></svg>
+          <figcaption id="theirs-name">Their pick</figcaption>
+        </figure>
+      </section>
+      <p id="result" role="status">Pick a hand to start.</p>
+
+      <div class="picks" role="group" aria-label="Your hand">
+        <button type="button" data-move="rock" aria-keyshortcuts="r">
+          <svg class="hand" aria-hidden="true"><use href="#rock" /></svg>Rock <kbd>R</kbd>
+        </button>
+        <button type="button" data-move="paper" aria-keyshortcuts="p">
+          <svg class="hand" aria-hidden="true"><use href="#paper" /></svg>Paper <kbd>P</kbd>
+        </button>
+        <button type="button" data-move="scissors" aria-keyshortcuts="s">
+          <svg class="hand" aria-hidden="true"><use href="#scissors" /></svg>Scissors <kbd>S</kbd>
+        </button>
+      </div>
+
+      <ol id="history" aria-label="Rounds played"></ol>
+      <button type="button" id="again">New match</button>
+    </main>
   </body>
 </html>
