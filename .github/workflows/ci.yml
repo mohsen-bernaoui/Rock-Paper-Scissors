@@ -27,10 +27,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      # A buildx builder pushes its own layers; the runner's local images can make the registry refuse a push.
+      - run: docker buildx create --use
       - run: |
           image=ghcr.io/${GITHUB_REPOSITORY,,}
-          docker build -t "$image:latest" -t "$image:${GITHUB_SHA::7}" .
-          docker push --all-tags "$image"
+          docker buildx build --push --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $image:latest -t $image:$GITHUB_SHA .
 
   pages:
     needs: test
